@@ -3,7 +3,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildHomeDist } from "./build-home-dist.mjs";
 import { buildArArchiveDist } from "./build-ar-archive-dist.mjs";
-import { buildWorldingDist } from "./build-worlding-dist.mjs";
 import { buildArchiveDist } from "./build-archive-dist.mjs";
 import { ensureArchiveExportPrereqs } from "./ensure-submodules.mjs";
 
@@ -15,9 +14,6 @@ buildHomeDist({ copyLanding: true });
 
 console.log("Building apps/ar-archive…");
 buildArArchiveDist();
-
-console.log("Building apps/worlding…");
-buildWorldingDist();
 
 ensureArchiveExportPrereqs();
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gateway :3000 — index.html, dist/home, dist/ar-archive, dist/worlding, dist/archive.
+ * Gateway :3000 — index.html, dist/home, dist/ar-archive, dist/archive.
  * Default: proxy /archive to Next.js on :3001 (hot-reload).
  * Set ARCHIVE_DEV=0 to serve /archive from dist/ instead.
  */
@@ -27,7 +27,6 @@ const distCvDir = join(distDir, "cv");
 const archiveDir = join(distDir, "archive");
 const homeDir = join(distDir, "home");
 const arArchiveDir = join(root, "dist", "ar-archive");
-const worldingDir = join(root, "dist", "worlding");
 const previewsDir = join(root, "previews");
 
 const MIME = {
@@ -126,10 +125,6 @@ function serveArArchive(res, urlPath) {
     "/ar-archive",
     "build-ar-archive-dist.mjs"
   );
-}
-
-function serveWorlding(res, urlPath) {
-  serveStaticApp(res, urlPath, worldingDir, "/worlding", "build-worlding-dist.mjs");
 }
 
 const ARCHIVE_ASSET_PREFIXES = [
@@ -302,10 +297,6 @@ function route(req, res) {
     return;
   }
 
-  if (url === "/worlding" || url.startsWith("/worlding/")) {
-    serveWorlding(res, url);
-    return;
-  }
 
   if (url.startsWith("/previews/")) {
     servePreviews(res, url);

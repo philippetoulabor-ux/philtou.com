@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, rmSync, statSync, watch } from "node:fs";
+import { existsSync, readdirSync, rmSync, statSync } from "node:fs";
 import net from "node:net";
 import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
@@ -8,7 +8,6 @@ import { fileURLToPath } from "node:url";
 import { buildArchiveDist } from "./build-archive-dist.mjs";
 import { buildHomeDist } from "./build-home-dist.mjs";
 import { buildArArchiveDist } from "./build-ar-archive-dist.mjs";
-import { buildWorldingDist } from "./build-worlding-dist.mjs";
 import { ensureArchiveExportPrereqs } from "./ensure-submodules.mjs";
 import { formatLanUrls } from "./lan-address.mjs";
 
@@ -71,27 +70,6 @@ buildHomeDist();
 
 console.log("Building ar-archive → dist/ar-archive…");
 buildArArchiveDist();
-
-console.log("Building worlding → dist/worlding…");
-buildWorldingDist();
-
-function watchWorldingEncrypted() {
-  const worldingDir = join(root, "worlding");
-  let timer = null;
-  watch(worldingDir, { recursive: true }, () => {
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      console.log("[worlding] encrypted files changed — copying dist/worlding…");
-      try {
-        buildWorldingDist();
-      } catch (err) {
-        console.error("[worlding] rebuild failed:", err.message);
-      }
-    }, 300);
-  });
-}
-
-watchWorldingEncrypted();
 
 if (!archiveDev && !existsSync(archiveIndex)) {
   console.log("Building archive → dist/archive…");
@@ -163,7 +141,6 @@ console.log("");
 console.log("  /        → index.html");
 console.log("  /home        → dist/home (static)");
 console.log("  /ar-archive  → dist/ar-archive (static)");
-console.log("  /worlding    → dist/worlding (static)");
 console.log(
   archiveDev
     ? "  /archive     → Next.js :3001 (Hot-Reload)"
