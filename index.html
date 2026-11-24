@@ -90,18 +90,6 @@
       cursor: pointer;
     }
 
-    header .about {
-      max-width: 36rem;
-      margin-top: 0.75rem;
-      padding: 0 1rem;
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-
-    header .about[hidden] {
-      display: none;
-    }
-
     .corner-links a {
       color: #0645AD;
       text-decoration: none;
@@ -249,12 +237,8 @@
       <div class="brand-spacer brand-spacer--top" aria-hidden="true"></div>
       <div class="brand-title">
         <h1>
-          <button type="button" class="brand-toggle" aria-expanded="false" aria-controls="about">phil</button>
+          <button type="button" class="brand-toggle" aria-live="polite">phil</button>
         </h1>
-        <p id="about" class="about" hidden>
-          Creating, contributing to and shaping Worlds
-          across disciplines - rooted in a background in product design
-        </p>
       </div>
       <div class="brand-spacer brand-spacer--bottom" aria-hidden="true"></div>
     </div>
@@ -301,30 +285,12 @@
   <script>
     (() => {
       const toggle = document.querySelector(".brand-toggle");
-      const about = document.getElementById("about");
-      const topSpacer = document.querySelector(".brand-spacer--top");
-      const mq = window.matchMedia("(min-width: 961px)");
-      if (!toggle || !about || !topSpacer) return;
-
-      const unpinTitle = () => {
-        topSpacer.style.flex = "";
-      };
-
+      if (!toggle) return;
+      const names = ["phil", "philtou"];
+      let i = 0;
       toggle.addEventListener("click", () => {
-        const open = about.hasAttribute("hidden");
-        if (open && mq.matches) {
-          topSpacer.style.flex = `0 0 ${topSpacer.offsetHeight}px`;
-        }
-        about.toggleAttribute("hidden", !open);
-        toggle.setAttribute("aria-expanded", open ? "true" : "false");
-        if (!open) unpinTitle();
-      });
-
-      mq.addEventListener("change", () => {
-        if (!mq.matches || about.hasAttribute("hidden")) unpinTitle();
-      });
-      window.addEventListener("resize", () => {
-        if (about.hasAttribute("hidden")) unpinTitle();
+        i = (i + 1) % names.length;
+        toggle.textContent = names[i];
       });
     })();
   </script>
