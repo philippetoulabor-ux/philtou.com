@@ -67,7 +67,7 @@
     }
 
     /* Adresse fest oben links wie in den Zonen (/home): „philtou“ kräftig, „.com“ halb durchsichtig; beim Überfahren
-       der volle Name. Schrift wie der frühere Titel „phil“ (2rem, normal); gleiche Maße wie NameEcke in der Raum-App */
+       der volle Name. Schrift wie der frühere Titel „phil“ (normal), etwas kleiner; gleiche Maße wie NameEcke in der Raum-App */
     .name-ecke {
       position: fixed;
       left: max(20px, env(safe-area-inset-left));
@@ -82,12 +82,12 @@
       display: inline-grid;
       align-items: center;
       height: 54px;
-      font-size: 2rem;
+      font-size: 24px;
       font-weight: 400;
       line-height: 1;
       white-space: nowrap;
     }
-    @media (max-width: 600px) { .name-ecke-wort { font-size: 20px; } }
+    @media (max-width: 600px) { .name-ecke-wort { font-size: 19px; } }
     .name-ecke-wort > span { grid-area: 1 / 1; transition: opacity .3s, transform .3s; }
     .name-ecke-pfad { opacity: .5; }
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
