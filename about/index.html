@@ -97,6 +97,22 @@
       font-family: system-ui, sans-serif;
       font-size: 1rem;
     }
+    /* Farbige Kreise: lassen sich ziehen und werfen, stoßen sich gegenseitig ab wie gleichnamige Magnetpole */
+    .kreise { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
+    .kreis {
+      position: absolute; left: 0; top: 0; border-radius: 50%;
+      pointer-events: auto; cursor: grab; touch-action: none; will-change: transform;
+    }
+    .kreis[data-gezogen] { cursor: grabbing; }
+    /* Kreis mit dem Satz: hell wie die Kacheln, zu nur ein Ausschnitt; ein Klick zieht ihn zur Pille, die den ganzen
+       Satz zeigt */
+    .kreis-satz {
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+      background: #f8f9fa; border: 1px solid #a2a9b1; border-radius: 999px;
+    }
+    .kreis-satz .satz { flex: none; white-space: nowrap; pointer-events: none; user-select: none; filter: blur(5px); transition: filter .45s cubic-bezier(.65,0,.35,1); }
+    .kreis-satz[aria-expanded="true"] .satz { filter: none; }
+
     .ecke-links a { color: #0645AD; text-decoration: none; }
     .ecke-links a:hover .wikilink-label { text-decoration: underline; }
   </style>
@@ -105,7 +121,11 @@
   <div class="brand-title">
     <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>Philippe Toulabor</span><span aria-hidden="true">phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com/about</span></span></span></a></h1>
   </div>
-  <p class="satz"><span class="satz-zeile"></span></p>
+  <div class="kreise">
+    <div class="kreis kreis-satz" role="button" tabindex="0" aria-label="About" aria-expanded="false">
+      <p class="satz"><span class="satz-zeile"></span></p>
+    </div>
+  </div>
   <nav class="ecke-links">
     <a href="/cv/locked/">[[<span class="wikilink-label">CV</span>]]</a>
     <a href="mailto:philippetoulabor@gmail.com">[[<span class="wikilink-label">contact</span>]]</a>
@@ -122,8 +142,8 @@
       ];
       /** beide Plätze so breit wie das längste Wort beider Listen: der Zwischenraum liegt in der Mitte */
       const ALLE = [...TUN, ...WOERTER];
-      /** alle 1,2 s wechselt abwechselnd hinten und vorne ein Wort, erstmals nach 2,4 s */
-      const TAKT = 1200, ERSTER = 2400;
+      /** alle 1,5 s wechselt abwechselnd hinten und vorne ein Wort, aber nur, solange der Satz-Kreis offen ist */
+      const TAKT = 1500;
 
       const zeile = document.querySelector(".satz-zeile");
 
@@ -177,15 +197,189 @@
       new ResizeObserver(ausrichten).observe(vorne.el.querySelector(".wort-mess"));
 
       if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      /** eine Uhr für beide Wörter an der echten Zeit: der Versatz bleibt genau ein halber Wechsel */
-      const t0 = performance.now() + ERSTER;
+      /** eine Uhr für beide Wörter: der Versatz bleibt genau ein halber Wechsel. Im runden (unscharfen) Kreis steht
+       *  sie still und läuft beim Aufklappen dort weiter, wo sie stehen geblieben ist */
+      let k = -1, uhr = null;
       const schritt = () => {
-        const k = Math.floor((performance.now() - t0) / TAKT);
+        k++;
         hinten.weiter(Math.floor(k / 2) + 1);
         vorne.weiter(Math.floor((k + 1) / 2));
-        setTimeout(schritt, t0 + (k + 1) * TAKT - performance.now() + 5);
+        uhr = setTimeout(schritt, TAKT);
       };
-      setTimeout(schritt, ERSTER + 5);
+      const kreis = zeile.closest(".kreis-satz");
+      const pruefen = () => {
+        clearTimeout(uhr);
+        uhr = null;
+        if (!kreis || kreis.getAttribute("aria-expanded") === "true") uhr = setTimeout(schritt, TAKT);
+      };
+      if (kreis) new MutationObserver(pruefen).observe(kreis, { attributes: true, attributeFilter: ["aria-expanded"] });
+      pruefen();
+    })();
+  </script>
+  <script>
+    (() => {
+      /**
+       * Vier Kreise: drei in den Farben des Satzes, einer (hell wie die Kacheln) trägt den Satz selbst. Durchmesser in px.
+       * Ein Klick auf den Satz-Kreis zieht ihn waagrecht zur Pille auseinander, bis der ganze Satz lesbar ist.
+       */
+      const KREISE = [
+        { farbe: "#3366cc", d: 100 },
+        { farbe: "#e2553a", d: 84 },
+        { farbe: "#8a4fd8", d: 92 },
+        { satz: true, d: 112 },
+      ];
+      /**
+       * Stärke der Abstoßung (wirkt mit 1/Abstand², nur in der Nähe), sanfter Zug zur Fenstermitte (hält die Kreise vom
+       * Rand weg, sonst schöbe die Abstoßung sie bis an die Wände), Reibung pro Sekunde, Abprall an den Rändern
+       */
+      const ABSTOSSUNG = 6e6, REICHWEITE = 240, MITTE = 0.9, REIBUNG = 1.8, ABPRALL = 0.6, HOECHST = 2600;
+      /** Pille auf- bzw. zuziehen: Dauer in s; Rand links und rechts neben dem Satz in px */
+      const DEHNEN = 0.45, RAND = 36;
+
+      const ebene = document.querySelector(".kreise");
+      let B = innerWidth, H = innerHeight;
+      const kreise = KREISE.map((k, i) => {
+        let el;
+        if (k.satz) el = ebene.querySelector(".kreis-satz");
+        else {
+          el = document.createElement("div");
+          el.className = "kreis";
+          el.setAttribute("aria-hidden", "true");
+          el.style.background = k.farbe;
+          ebene.append(el);
+        }
+        // im Kreis um die Mitte verteilt
+        const w = (i / KREISE.length) * Math.PI * 2 + 0.6;
+        const r = Math.min(B, H) * 0.25;
+        return {
+          el, satz: !!k.satz, r: k.d / 2, x: B / 2 + Math.cos(w) * r * 1.3, y: H / 2 + Math.sin(w) * r, vx: 0, vy: 0,
+          gezogen: null,
+          /** halbe Länge des geraden Stücks der Pille (0 = Kreis), Ziel und Startwert der laufenden Dehnung */
+          L: 0, Lziel: 0, Lvon: 0, t: 1,
+        };
+      });
+
+      /** halbe Länge, die die Pille für den ganzen Satz braucht */
+      const satzKreis = kreise.find((k) => k.satz);
+      const pillenL = () => {
+        const breite = satzKreis.el.querySelector(".satz").offsetWidth + 2 * RAND;
+        return Math.max(0, breite / 2 - satzKreis.r);
+      };
+      const umschalten = () => {
+        const k = satzKreis;
+        const auf = k.Lziel === 0;
+        k.Lvon = k.L; k.Lziel = auf ? pillenL() : 0; k.t = 0;
+        k.el.setAttribute("aria-expanded", String(auf));
+      };
+
+      const zeichnen = () => kreise.forEach((k) => {
+        k.el.style.width = `${2 * (k.r + k.L)}px`;
+        k.el.style.height = `${2 * k.r}px`;
+        k.el.style.transform = `translate(${k.x - k.r - k.L}px, ${k.y - k.r}px)`;
+      });
+
+      // Ziehen: der Kreis folgt dem Zeiger; beim Loslassen behält er dessen Tempo (werfen). Ein Klick ohne Ziehen auf
+      // den Satz-Kreis dehnt ihn zur Pille bzw. macht ihn wieder rund
+      kreise.forEach((k) => {
+        k.el.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          k.el.setPointerCapture(e.pointerId);
+          k.el.dataset.gezogen = "";
+          k.gezogen = { dx: e.clientX - k.x, dy: e.clientY - k.y, px: e.clientX, py: e.clientY, sx: e.clientX, sy: e.clientY, t: performance.now(), t0: performance.now() };
+          k.vx = k.vy = 0;
+        });
+        k.el.addEventListener("pointermove", (e) => {
+          const g = k.gezogen;
+          if (!g) return;
+          const t = performance.now(), dt = Math.max(1, t - g.t) / 1000;
+          // geglättetes Zeigertempo für den Wurf
+          k.vx = k.vx * 0.5 + ((e.clientX - g.px) / dt) * 0.5;
+          k.vy = k.vy * 0.5 + ((e.clientY - g.py) / dt) * 0.5;
+          g.px = e.clientX; g.py = e.clientY; g.t = t;
+          k.x = e.clientX - g.dx;
+          k.y = e.clientY - g.dy;
+        });
+        const los = (e) => {
+          const g = k.gezogen;
+          if (!g) return;
+          const klick = e.type === "pointerup" && Math.hypot(e.clientX - g.sx, e.clientY - g.sy) < 6 && performance.now() - g.t0 < 400;
+          // wer stillhält und dann loslässt, wirft nicht
+          if (klick || performance.now() - g.t > 80) k.vx = k.vy = 0;
+          k.gezogen = null;
+          delete k.el.dataset.gezogen;
+          if (klick && k.satz) umschalten();
+        };
+        k.el.addEventListener("pointerup", los);
+        k.el.addEventListener("pointercancel", los);
+      });
+      satzKreis.el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); umschalten(); }
+      });
+
+      addEventListener("resize", () => { B = innerWidth; H = innerHeight; });
+
+      /** sanft beschleunigen und abbremsen */
+      const glatt = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+      let vorher = performance.now();
+      const schritt = (jetzt) => {
+        const dt = Math.min(0.033, (jetzt - vorher) / 1000);
+        vorher = jetzt;
+        // Pille dehnen bzw. zusammenziehen (die Mitte bleibt stehen)
+        for (const k of kreise) {
+          if (k.t >= 1) continue;
+          k.t = Math.min(1, k.t + dt / DEHNEN);
+          k.L = k.Lvon + (k.Lziel - k.Lvon) * glatt(k.t);
+        }
+        // Abstoßung zwischen allen Paaren; Pillen zählen mit ihrer Form (waagrechte Strecke mit Radius)
+        for (let i = 0; i < kreise.length; i++) {
+          for (let j = i + 1; j < kreise.length; j++) {
+            const a = kreise[i], b = kreise[j];
+            // kürzester Abstand der beiden waagrechten Mittelstrecken
+            const ddx = b.x - a.x;
+            let dx = Math.sign(ddx) * Math.max(0, Math.abs(ddx) - a.L - b.L), dy = b.y - a.y;
+            let d = Math.hypot(dx, dy);
+            if (d < 0.01) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d = Math.hypot(dx, dy); }
+            const nx = dx / d, ny = dy / d;
+            if (d < REICHWEITE + a.r + b.r) {
+              // Kraft wächst, je näher sich die Ränder kommen; weich auslaufend am Rand der Reichweite
+              const luft = Math.max(d - a.r - b.r, 12);
+              const aus = 1 - Math.max(0, d - a.r - b.r) / REICHWEITE;
+              const f = (ABSTOSSUNG / (luft * luft)) * aus * dt;
+              if (!a.gezogen) { a.vx -= nx * f / a.r * 40; a.vy -= ny * f / a.r * 40; }
+              if (!b.gezogen) { b.vx += nx * f / b.r * 40; b.vy += ny * f / b.r * 40; }
+            }
+            // nie überlappen: auseinanderschieben
+            const ueber = a.r + b.r - d;
+            if (ueber > 0) {
+              const wa = a.gezogen ? 0 : b.gezogen ? 1 : 0.5, wb = 1 - wa;
+              a.x -= nx * ueber * wa; a.y -= ny * ueber * wa;
+              b.x += nx * ueber * wb; b.y += ny * ueber * wb;
+            }
+          }
+        }
+        const daempfung = Math.exp(-REIBUNG * dt);
+        for (const k of kreise) {
+          if (k.gezogen) continue;
+          // sanft zur Mitte, mit dem Abstand wachsend (wie eine weiche Feder)
+          k.vx += (B / 2 - k.x) * MITTE * dt;
+          k.vy += (H / 2 - k.y) * MITTE * dt;
+          k.vx *= daempfung; k.vy *= daempfung;
+          const v = Math.hypot(k.vx, k.vy);
+          if (v > HOECHST) { k.vx *= HOECHST / v; k.vy *= HOECHST / v; }
+          k.x += k.vx * dt; k.y += k.vy * dt;
+          // Ränder des Fensters: weich abprallen (Pillen mit ihrer ganzen Breite)
+          const rx = k.r + k.L;
+          if (k.x < rx) { k.x = rx; k.vx = Math.abs(k.vx) * ABPRALL; }
+          if (k.x > B - rx) { k.x = B - rx; k.vx = -Math.abs(k.vx) * ABPRALL; }
+          if (k.y < k.r) { k.y = k.r; k.vy = Math.abs(k.vy) * ABPRALL; }
+          if (k.y > H - k.r) { k.y = H - k.r; k.vy = -Math.abs(k.vy) * ABPRALL; }
+        }
+        zeichnen();
+        requestAnimationFrame(schritt);
+      };
+      zeichnen();
+      requestAnimationFrame(schritt);
     })();
   </script>
 </body>
