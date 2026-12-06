@@ -107,6 +107,12 @@ function serveStaticApp(res, urlPath, appDir, prefix, buildScript) {
     serveFile(res, safe);
     return;
   }
+  // Unterordner mit eigener Seite (z. B. /cv/locked/)
+  const subIndex = join(safe, "index.html");
+  if (existsSync(subIndex) && statSync(subIndex).isFile()) {
+    serveFile(res, subIndex);
+    return;
+  }
   const index = join(appDir, "index.html");
   if (existsSync(index)) {
     serveFile(res, index);
