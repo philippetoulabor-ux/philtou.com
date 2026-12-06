@@ -1,11 +1,11 @@
 # philtou.com
 
-Fünf getrennte Teile unter einem Gateway:
+Getrennte Teile unter einem Gateway:
 
 | Teil | Repo-Pfad | URL |
 |------|-----------|-----|
 | Landing | [index.html](index.html) | `/` |
-| Home | [apps/home/](apps/home/) Submodule | `/home` |
+| Home (Raum mit Konfiguratoren) | eigenes Repo [emissary](https://github.com/philippetoulabor-ux/emissary), eigenes Vercel-Projekt | `/home` (Rewrite) |
 | Archive | [apps/archive/](apps/archive/) Submodule | `/archive` |
 | AR Archive | [apps/ar-archive/](apps/ar-archive/) Submodule | `/ar-archive` |
 
@@ -14,7 +14,6 @@ Fünf getrennte Teile unter einem Gateway:
 Medien liegen **in den Submodule-Repos**, nicht auf dem Desktop:
 
 - **Archive:** `apps/archive/public/web/` → Repo [archive](https://github.com/philippetoulabor-ux/archive) (Build verlinkt `database-archive/` dorthin)
-- **Home:** `apps/home/public/home-transformed.glb`, `public/lightmaps/` → Repo [home](https://github.com/philippetoulabor-ux/home)
 - **AR Archive:** `apps/ar-archive/public/models/` → Repo [ar-archive](https://github.com/philippetoulabor-ux/ar-archive)
 
 ### Erstes Setup / neuer Clone
@@ -48,7 +47,13 @@ git add apps/archive
 git commit -m "Update archive submodule"
 ```
 
-Gleiches Muster für `apps/home` und `apps/ar-archive`.
+Gleiches Muster für `apps/ar-archive`.
+
+## Home (Raum) als eigene Zone
+
+`/home` ist kein Teil dieses Builds. Der Raum ist eine eigene Next.js-App (Repo `emissary`, `basePath: "/home"`) und läuft als eigenes Vercel-Projekt unter `https://emissary-chi.vercel.app/home`. `vercel.json` leitet `/home` und `/home/*` per Rewrite dorthin weiter; im Browser bleibt die Adresse `philtou.com/home`. Änderungen am Raum: im Repo `emissary` committen und pushen, philtou.com muss dafür nicht neu deployt werden.
+
+Lokal reicht das Gateway `/home` an `HOME_URL` weiter (Standard `http://127.0.0.1:3002`). Dafür im emissary-Repo `npm run dev -- -p 3002` starten.
 
 ## Im Browser testen
 
@@ -63,9 +68,7 @@ npm run dev
 | 3000 | Gateway |
 | 3001 | Archive (Next.js, intern) |
 
-`/home` und `/ar-archive` kommen statisch aus `dist/home/` bzw. `dist/ar-archive/` (werden bei `dev` gebaut).
-
-Home mit Hot-Reload: `npm run dev:home` → http://localhost:5173/home/
+`/ar-archive` kommt statisch aus `dist/ar-archive/` (wird bei `dev` gebaut), `/home` aus dem emissary-Dev-Server (siehe oben).
 
 AR Archive mit Hot-Reload (HTTPS): `npm run dev:ar-archive`
 

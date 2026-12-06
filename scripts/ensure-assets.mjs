@@ -1,13 +1,12 @@
 #!/usr/bin/env node
 /**
- * Prüft Submodule-Assets (Weg A: alles über Git in apps/home + apps/archive).
+ * Prüft Submodule-Assets (alles über Git in apps/archive + apps/ar-archive).
  * Fallback: rsync von Desktop nur wenn public/web/buttons fehlt.
  */
 import { execSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildHomeDist } from "./build-home-dist.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 let warnings = 0;
@@ -67,16 +66,6 @@ if (!archiveAssetsOk()) {
   console.log("Archive assets OK (Submodule).");
 }
 
-const glb = join(root, "apps/home/public/home-transformed.glb");
-const atlas = join(root, "apps/home/public/lightmaps/room-atlas.png");
-
-if (!existsSync(glb)) {
-  warn("Home GLB fehlt — git submodule update oder bake-lightmap.");
-}
-if (!existsSync(atlas)) {
-  warn("Lightmap fehlt — git submodule update oder bake-lightmap.");
-}
-
 const arArchiveDir = join(root, "apps/ar-archive");
 if (existsSync(join(arArchiveDir, "package.json"))) {
   try {
@@ -87,13 +76,6 @@ if (existsSync(join(arArchiveDir, "package.json"))) {
       "AR-Archive-Assets fehlen.\n  git submodule update --init --recursive"
     );
   }
-}
-
-console.log("Building home → dist/home…");
-try {
-  buildHomeDist();
-} catch (err) {
-  warn(`Home-Build fehlgeschlagen: ${err.message}`);
 }
 
 if (warnings > 0) {

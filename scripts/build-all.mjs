@@ -1,7 +1,7 @@
 import { execSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { buildHomeDist } from "./build-home-dist.mjs";
+import { buildLanding } from "./build-landing.mjs";
 import { buildArArchiveDist } from "./build-ar-archive-dist.mjs";
 import { buildArchiveDist } from "./build-archive-dist.mjs";
 import { ensureArchiveExportPrereqs } from "./ensure-submodules.mjs";
@@ -9,8 +9,8 @@ import { ensureArchiveExportPrereqs } from "./ensure-submodules.mjs";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const isVercel = Boolean(process.env.VERCEL);
 
-console.log("Building apps/home…");
-buildHomeDist({ copyLanding: true });
+console.log("Copying landing → dist/ (/home kommt als eigene Zone per Rewrite)…");
+buildLanding();
 
 console.log("Building apps/ar-archive…");
 buildArArchiveDist();

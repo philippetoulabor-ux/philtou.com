@@ -3,14 +3,31 @@
   "installCommand": "git submodule update --init --recursive && npm install",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/cv", "destination": "/cv/index.html" }
+    {
+      "source": "/home",
+      "destination": "https://emissary-chi.vercel.app/home"
+    },
+    {
+      "source": "/home/:path*",
+      "destination": "https://emissary-chi.vercel.app/home/:path*"
+    },
+    {
+      "source": "/cv",
+      "destination": "/cv/index.html"
+    }
   ],
   "headers": [
     {
       "source": "/ar-archive/models/(.*)\\.usdz",
       "headers": [
-        { "key": "Content-Type", "value": "model/vnd.usdz+zip" },
-        { "key": "Content-Disposition", "value": "inline" }
+        {
+          "key": "Content-Type",
+          "value": "model/vnd.usdz+zip"
+        },
+        {
+          "key": "Content-Disposition",
+          "value": "inline"
+        }
       ]
     }
   ]

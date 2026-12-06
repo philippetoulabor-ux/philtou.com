@@ -6,7 +6,6 @@ import { spawn } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildArchiveDist } from "./build-archive-dist.mjs";
-import { buildHomeDist } from "./build-home-dist.mjs";
 import { buildArArchiveDist } from "./build-ar-archive-dist.mjs";
 import { ensureArchiveExportPrereqs } from "./ensure-submodules.mjs";
 import { formatLanUrls } from "./lan-address.mjs";
@@ -64,9 +63,6 @@ function waitForPort(port, host = "127.0.0.1", timeoutMs = 90_000) {
     attempt();
   });
 }
-
-console.log("Building home → dist/home…");
-buildHomeDist();
 
 console.log("Building ar-archive → dist/ar-archive…");
 buildArArchiveDist();
@@ -139,7 +135,7 @@ if (lan.length > 0) {
 }
 console.log("");
 console.log("  /        → index.html");
-console.log("  /home        → dist/home (static)");
+console.log(`  /home        → ${process.env.HOME_URL || "http://127.0.0.1:3002"} (Raum, Repo emissary: dort npm run dev -- -p 3002)`);
 console.log("  /ar-archive  → dist/ar-archive (static)");
 console.log(
   archiveDev

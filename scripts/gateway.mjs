@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gateway :3000 — index.html, dist/home, dist/ar-archive, dist/archive.
+ * Gateway :3000 — index.html, dist/ar-archive, dist/archive; /home geht an die Raum-Zone (Repo emissary, HOME_URL).
  * Default: proxy /archive to Next.js on :3001 (hot-reload).
  * Set ARCHIVE_DEV=0 to serve /archive from dist/ instead.
  */
@@ -10,6 +10,7 @@ import {
   statSync,
 } from "node:fs";
 import http from "node:http";
+import net from "node:net";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { formatLanUrls } from "./lan-address.mjs";
@@ -18,6 +19,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.GATEWAY_PORT) || 3000;
 const archiveUrl = process.env.ARCHIVE_URL || "http://127.0.0.1:3001";
 const archiveDev = process.env.ARCHIVE_DEV !== "0";
+// Raum mit Konfiguratoren (eigene Next-App mit basePath /home), lokal: dort `npm run dev -- -p 3002`
+const homeUrl = process.env.HOME_URL || "http://127.0.0.1:3002";
 
 const indexFile = join(root, "index.html");
 const cvDir = join(root, "cv");
@@ -25,7 +28,6 @@ const distDir = join(root, "dist");
 const distIndex = join(distDir, "index.html");
 const distCvDir = join(distDir, "cv");
 const archiveDir = join(distDir, "archive");
-const homeDir = join(distDir, "home");
 const arArchiveDir = join(root, "dist", "ar-archive");
 const previewsDir = join(root, "previews");
 
@@ -111,10 +113,6 @@ function serveStaticApp(res, urlPath, appDir, prefix, buildScript) {
     return;
   }
   send(res, 404, "Not found");
-}
-
-function serveHome(res, urlPath) {
-  serveStaticApp(res, urlPath, homeDir, "/home", "build-home-dist.mjs");
 }
 
 function serveArArchive(res, urlPath) {
@@ -276,11 +274,11 @@ function route(req, res) {
     }
     // Source cv/ is truth during dev; dist/cv is the build snapshot.
     if (existsSync(cvDir)) {
-      serveStaticApp(res, url, cvDir, "/cv", "build-home-dist.mjs");
+      serveStaticApp(res, url, cvDir, "/cv", "build-landing.mjs");
       return;
     }
     if (existsSync(distCvDir)) {
-      serveStaticApp(res, url, distCvDir, "/cv", "build-home-dist.mjs");
+      serveStaticApp(res, url, distCvDir, "/cv", "build-landing.mjs");
       return;
     }
     send(res, 404, "cv missing");
@@ -288,7 +286,7 @@ function route(req, res) {
   }
 
   if (url === "/home" || url.startsWith("/home/")) {
-    serveHome(res, url);
+    proxy(req, res, homeUrl, { label: "Home (Raum)" });
     return;
   }
 
@@ -324,7 +322,29 @@ function route(req, res) {
   send(res, 404, "Not found");
 }
 
-http.createServer(route).listen(port, "0.0.0.0", () => {
+const server = http.createServer(route);
+
+// WebSocket-Verbindungen (Hot-Reload der Raum-Zone) unter /home durchreichen
+server.on("upgrade", (req, socket, head) => {
+  if (!(req.url === "/home" || req.url?.startsWith("/home/"))) {
+    socket.destroy();
+    return;
+  }
+  const target = new URL(homeUrl);
+  const upstream = net.connect(Number(target.port) || 80, target.hostname, () => {
+    const headers = Object.entries({ ...req.headers, host: target.host })
+      .map(([k, v]) => `${k}: ${v}`)
+      .join("\r\n");
+    upstream.write(`${req.method} ${req.url} HTTP/1.1\r\n${headers}\r\n\r\n`);
+    if (head?.length) upstream.write(head);
+    upstream.pipe(socket);
+    socket.pipe(upstream);
+  });
+  upstream.on("error", () => socket.destroy());
+  socket.on("error", () => upstream.destroy());
+});
+
+server.listen(port, "0.0.0.0", () => {
   console.log(`Gateway http://localhost:${port}`);
   const lan = formatLanUrls(port);
   if (lan.length > 0) {

@@ -1,18 +1,18 @@
 import { cpSync, existsSync, mkdirSync, rmSync } from "node:fs";
 import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
-import { execSync } from "node:child_process";
 
+/**
+ * Landing in dist/: index.html, Favicons, CV (ohne private/) und Vorschaubilder. /home ist kein Teil dieses Builds
+ * mehr: Es kommt als eigene Zone (Raum mit Konfiguratoren, Repo emissary) per Rewrite, siehe vercel.json.
+ */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
-const homeDist = join(root, "apps/home/dist");
 const distDir = join(root, "dist");
-const distHome = join(distDir, "home");
 
-export function buildHomeDist({ copyLanding = false } = {}) {
-  execSync("npm run build", { cwd: join(root, "apps/home"), stdio: "inherit" });
-  rmSync(distHome, { recursive: true, force: true });
+export function buildLanding({ copyLanding = true } = {}) {
   mkdirSync(distDir, { recursive: true });
-  cpSync(homeDist, distHome, { recursive: true });
+  // altes statisches Home aus früheren Builds entfernen, sonst gewänne es auf Vercel vor dem Rewrite
+  rmSync(join(distDir, "home"), { recursive: true, force: true });
   if (copyLanding && existsSync(join(root, "index.html"))) {
     cpSync(join(root, "index.html"), join(distDir, "index.html"));
   }
@@ -50,6 +50,6 @@ export function buildHomeDist({ copyLanding = false } = {}) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  buildHomeDist();
-  console.log("dist/home ready.");
+  buildLanding();
+  console.log("dist/ landing ready.");
 }

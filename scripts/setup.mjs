@@ -12,9 +12,6 @@ ensureArchiveExportPrereqs();
 console.log("Installing root dependencies…");
 execSync("npm install", { cwd: root, stdio: "inherit" });
 
-console.log("Installing apps/home…");
-execSync("npm install", { cwd: join(root, "apps/home"), stdio: "inherit" });
-
 console.log("Installing apps/archive…");
 execSync("npm install", { cwd: join(root, "apps/archive"), stdio: "inherit" });
 

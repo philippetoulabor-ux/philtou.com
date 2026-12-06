@@ -16,8 +16,8 @@ export function ensureSubmodules() {
     return;
   }
 
-  const homePkg = join(root, "apps/home/package.json");
-  if (existsSync(homePkg)) {
+  const archivePkg = join(root, "apps/archive/package.json");
+  if (existsSync(archivePkg)) {
     return;
   }
 
