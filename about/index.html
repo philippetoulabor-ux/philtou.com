@@ -23,6 +23,51 @@
       text-align: center;
     }
 
+    /* Titel wie auf der Startseite, hier aber standardmäßig „Philippe Toulabor“; beim Überfahren die Adresse „philtou.com/about“,
+       Klick führt zur Startseite. Schmal mittig oben, ab 1416px (wie die Startseite) fest oben links */
+    .brand-title {
+      position: fixed;
+      top: max(2rem, env(safe-area-inset-top));
+      left: 0;
+      right: 0;
+      z-index: 9;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+      font-size: 2rem;
+      font-weight: 400;
+    }
+    .name-ecke {
+      font: inherit;
+      color: #171716;
+      text-decoration: none;
+    }
+    .name-ecke-wort {
+      display: inline-grid;
+      align-items: center;
+      justify-items: center;
+      font-weight: 400;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .name-ecke-wort > span { grid-area: 1 / 1; transition: opacity .3s, transform .3s; }
+    .name-ecke-pfad { opacity: .5; }
+    .name-ecke-tld { opacity: .25; }
+    .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
+    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
+    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    @media (min-width: 1416px) {
+      .brand-title {
+        left: max(20px, env(safe-area-inset-left));
+        right: auto;
+        top: max(20px, env(safe-area-inset-top));
+        text-align: left;
+      }
+      h1 { font-size: 24px; }
+      .name-ecke-wort { height: 54px; justify-items: start; }
+    }
+
     /* Satz wie früher im About-Kopf von /home: Tätigkeit + Gegenstand wechseln abwechselnd */
     .satz {
       font-size: clamp(22px, 2.6vw, 34px);
@@ -57,6 +102,9 @@
   </style>
 </head>
 <body>
+  <div class="brand-title">
+    <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>Philippe Toulabor</span><span aria-hidden="true">phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com/about</span></span></span></a></h1>
+  </div>
   <p class="satz"><span class="satz-zeile"></span></p>
   <nav class="ecke-links">
     <a href="/cv/locked/">[[<span class="wikilink-label">CV</span>]]</a>
