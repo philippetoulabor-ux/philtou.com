@@ -112,33 +112,6 @@
       .name-ecke-wort { height: 54px; justify-items: start; }
     }
 
-    .corner-links a {
-      color: #0645AD;
-      text-decoration: none;
-    }
-
-    .corner-links a:hover .wikilink-label {
-      text-decoration: underline;
-    }
-
-    .corner-links {
-      position: fixed;
-      left: 1rem;
-      right: 1rem;
-      bottom: 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      font-size: 1rem;
-      line-height: 1.5;
-    }
-
-    .corner-links-end {
-      display: flex;
-      gap: 1rem;
-    }
-
     nav {
       display: flex;
       flex-direction: row;
@@ -182,13 +155,6 @@
         flex-direction: column;
         align-items: center;
         gap: 1.5rem;
-      }
-
-      .corner-links {
-        position: static;
-        justify-content: center;
-        margin: 1.5rem 0 2rem;
-        padding: 0 1rem;
       }
     }
 
@@ -258,7 +224,7 @@
     <div class="brand">
       <div class="brand-spacer brand-spacer--top" aria-hidden="true"></div>
       <div class="brand-title">
-        <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com</span></span><span aria-hidden="true">Philippe Toulabor</span></span></a></h1>
+        <h1><a class="name-ecke" href="/about"><span class="name-ecke-wort"><span>phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com</span></span><span aria-hidden="true">Philippe Toulabor</span></span></a></h1>
       </div>
       <div class="brand-spacer brand-spacer--bottom" aria-hidden="true"></div>
     </div>
@@ -295,11 +261,5 @@
       </a>
     </nav>
   </header>
-  <div class="corner-links">
-    <div class="corner-links-end">
-      <a href="/cv" target="_blank" rel="noopener">[[<span class="wikilink-label">CV</span>]]</a>
-      <a href="mailto:philippetoulabor@gmail.com">[[<span class="wikilink-label">contact</span>]]</a>
-    </div>
-  </div>
 </body>
 </html>

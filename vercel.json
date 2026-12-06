@@ -12,8 +12,8 @@
       "destination": "https://emissary-chi.vercel.app/home/:path*"
     },
     {
-      "source": "/cv",
-      "destination": "/cv/index.html"
+      "source": "/about",
+      "destination": "/about/index.html"
     },
     {
       "source": "/cv/locked",
@@ -33,6 +33,13 @@
           "value": "inline"
         }
       ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/cv",
+      "destination": "/about",
+      "permanent": true
     }
   ]
 }

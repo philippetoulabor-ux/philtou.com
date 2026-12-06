@@ -3,7 +3,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Landing in dist/: index.html, Favicons, CV (ohne private/) und Vorschaubilder. /home ist kein Teil dieses Builds
+ * Landing in dist/: index.html, Favicons, About, CV (ohne private/) und Vorschaubilder. /home ist kein Teil dieses Builds
  * mehr: Es kommt als eigene Zone (Raum mit Konfiguratoren, Repo emissary) per Rewrite, siehe vercel.json.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -42,6 +42,12 @@ export function buildLanding({ copyLanding = true } = {}) {
         cpSync(join(pdfjsBuild, name), join(vendor, name));
       }
     }
+  }
+  const aboutDir = join(root, "about");
+  if (copyLanding && existsSync(aboutDir)) {
+    const distAbout = join(distDir, "about");
+    rmSync(distAbout, { recursive: true, force: true });
+    cpSync(aboutDir, distAbout, { recursive: true });
   }
   const previewsDir = join(root, "previews");
   if (copyLanding && existsSync(previewsDir)) {

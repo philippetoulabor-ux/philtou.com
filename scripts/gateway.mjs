@@ -27,6 +27,8 @@ const cvDir = join(root, "cv");
 const distDir = join(root, "dist");
 const distIndex = join(distDir, "index.html");
 const distCvDir = join(distDir, "cv");
+const aboutDir = join(root, "about");
+const distAboutDir = join(distDir, "about");
 const archiveDir = join(distDir, "archive");
 const arArchiveDir = join(root, "dist", "ar-archive");
 const previewsDir = join(root, "previews");
@@ -270,6 +272,23 @@ function route(req, res) {
       return;
     }
     send(res, 404, "Not found");
+    return;
+  }
+
+  // Die frühere CV-Startseite heißt jetzt About; das gesperrte CV bleibt unter /cv/locked/
+  if (url === "/cv" || url === "/cv/") {
+    res.writeHead(301, { Location: "/about" });
+    res.end();
+    return;
+  }
+
+  if (url === "/about" || url.startsWith("/about/")) {
+    const dir = existsSync(aboutDir) ? aboutDir : distAboutDir;
+    if (existsSync(dir)) {
+      serveStaticApp(res, url, dir, "/about", "build-landing.mjs");
+      return;
+    }
+    send(res, 404, "about missing");
     return;
   }
 

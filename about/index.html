@@ -6,7 +6,7 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="icon" href="/favicon.png" type="image/png" sizes="192x192">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <title>CV — philtou</title>
+  <title>About — philtou</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -43,21 +43,25 @@
     @media (prefers-reduced-motion: reduce) { .wort-rein, .wort-raus { animation: none; } .wort-raus { display: none; } }
 
     /* rechts unten in der Ecke, wie die Links auf der Startseite des Hubs */
-    .zum-cv {
+    .ecke-links {
       position: fixed;
       right: max(1rem, env(safe-area-inset-right));
       bottom: max(1rem, env(safe-area-inset-bottom));
+      display: flex;
+      gap: 1rem;
       font-family: system-ui, sans-serif;
       font-size: 1rem;
-      color: #0645AD;
-      text-decoration: none;
     }
-    .zum-cv:hover .wikilink-label { text-decoration: underline; }
+    .ecke-links a { color: #0645AD; text-decoration: none; }
+    .ecke-links a:hover .wikilink-label { text-decoration: underline; }
   </style>
 </head>
 <body>
   <p class="satz"><span class="satz-zeile"></span></p>
-  <a class="zum-cv" href="/cv/locked/">[[<span class="wikilink-label">CV</span>]]</a>
+  <nav class="ecke-links">
+    <a href="/cv/locked/">[[<span class="wikilink-label">CV</span>]]</a>
+    <a href="mailto:philippetoulabor@gmail.com">[[<span class="wikilink-label">contact</span>]]</a>
+  </nav>
 
   <script>
     (() => {
