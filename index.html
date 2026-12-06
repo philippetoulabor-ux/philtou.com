@@ -44,7 +44,7 @@
         box-sizing: border-box;
       }
 
-      /* Equal spacers keep the tiles centred in the viewport (the title is now the fixed address top left) */
+      /* Equal spacers center the title between the top edge and the tiles */
       .brand {
         display: flex;
         flex-direction: column;
@@ -61,19 +61,26 @@
         min-height: 0;
       }
 
+      .brand-title {
+        flex: 0 0 auto;
+      }
+
       nav {
         margin-top: 0;
       }
     }
 
-    /* Adresse fest oben links wie in den Zonen (/home): „philtou“ kräftig, „.com“ halb durchsichtig; beim Überfahren
-       der volle Name. Schrift wie der frühere Titel „phil“ (normal), etwas kleiner; gleiche Maße wie NameEcke in der Raum-App */
-    .name-ecke {
-      position: fixed;
-      left: max(20px, env(safe-area-inset-left));
-      top: max(20px, env(safe-area-inset-top));
-      z-index: 9;
+    /* Titel mittig über den Kacheln: „phil“ kräftig, „tou“ halb, „.com“ zu einem Viertel sichtbar; beim Überfahren der volle Name */
+    h1 {
       margin: 0;
+      font-size: 2rem;
+      font-weight: 400;
+    }
+    /* Kacheln untereinander: etwas Luft zwischen Titel und erster Kachel */
+    @media (max-width: 960px) {
+      .brand-title { margin-bottom: 1.5rem; }
+    }
+    .name-ecke {
       font: inherit;
       color: #171716;
       text-decoration: none;
@@ -81,18 +88,29 @@
     .name-ecke-wort {
       display: inline-grid;
       align-items: center;
-      height: 54px;
-      font-size: 24px;
+      justify-items: center;
       font-weight: 400;
       line-height: 1;
       white-space: nowrap;
     }
-    @media (max-width: 600px) { .name-ecke-wort { font-size: 19px; } }
     .name-ecke-wort > span { grid-area: 1 / 1; transition: opacity .3s, transform .3s; }
     .name-ecke-pfad { opacity: .5; }
+    .name-ecke-tld { opacity: .25; }
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    /* Alle drei Kacheln in einer Reihe (3 × 440px + 2 × 2rem Abstand + 2 × 1rem Rand = 1416px):
+       Titel als Adresse fest oben links, wie in /home */
+    @media (min-width: 1416px) {
+      .brand-title {
+        position: fixed;
+        left: max(20px, env(safe-area-inset-left));
+        top: max(20px, env(safe-area-inset-top));
+        z-index: 9;
+      }
+      h1 { font-size: 24px; }
+      .name-ecke-wort { height: 54px; justify-items: start; }
+    }
 
     .corner-links a {
       color: #0645AD;
@@ -236,10 +254,12 @@
   </style>
 </head>
 <body>
-  <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>philtou<span class="name-ecke-pfad">.com</span></span><span aria-hidden="true">Philippe Toulabor</span></span></a></h1>
   <header>
     <div class="brand">
       <div class="brand-spacer brand-spacer--top" aria-hidden="true"></div>
+      <div class="brand-title">
+        <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com</span></span><span aria-hidden="true">Philippe Toulabor</span></span></a></h1>
+      </div>
       <div class="brand-spacer brand-spacer--bottom" aria-hidden="true"></div>
     </div>
     <nav aria-label="Projekte">
