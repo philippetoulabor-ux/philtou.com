@@ -99,18 +99,6 @@
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
-    /* Alle drei Kacheln in einer Reihe (3 × 440px + 2 × 2rem Abstand + 2 × 1rem Rand = 1416px):
-       Titel als Adresse fest oben links, wie in /home */
-    @media (min-width: 1416px) {
-      .brand-title {
-        position: fixed;
-        left: max(20px, env(safe-area-inset-left));
-        top: max(20px, env(safe-area-inset-top));
-        z-index: 9;
-      }
-      h1 { font-size: 24px; }
-      .name-ecke-wort { height: 54px; justify-items: start; }
-    }
 
     nav {
       display: flex;

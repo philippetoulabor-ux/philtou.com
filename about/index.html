@@ -24,7 +24,7 @@
     }
 
     /* Titel wie auf der Startseite, hier aber standardmäßig „Philippe Toulabor“; beim Überfahren die Adresse „philtou.com/about“,
-       Klick führt zur Startseite. Schmal mittig oben, ab 1416px (wie die Startseite) fest oben links */
+       Klick führt zur Startseite. Immer mittig oben */
     .brand-title {
       position: fixed;
       top: max(2rem, env(safe-area-inset-top));
@@ -57,16 +57,6 @@
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
     .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
-    @media (min-width: 1416px) {
-      .brand-title {
-        left: max(20px, env(safe-area-inset-left));
-        right: auto;
-        top: max(20px, env(safe-area-inset-top));
-        text-align: left;
-      }
-      h1 { font-size: 24px; }
-      .name-ecke-wort { height: 54px; justify-items: start; }
-    }
 
     /* Satz wie früher im About-Kopf von /home: Tätigkeit + Gegenstand wechseln abwechselnd */
     .satz {
@@ -228,18 +218,18 @@
        * Ein Klick auf den Satz-Kreis zieht ihn waagrecht zur Pille auseinander, bis der ganze Satz lesbar ist.
        */
       const KREISE = [
-        { farbe: "rgba(10, 102, 194, .5)", d: 82, ecke: true, link: "https://www.linkedin.com/in/philippe-toulabor/", name: "LinkedIn",
+        { farbe: "rgba(10, 102, 194, .5)", d: 68, ecke: true, link: "https://www.linkedin.com/in/philippe-toulabor/", name: "LinkedIn",
           // LinkedIn-Zeichen (Formen nach Simple Icons, CC0): blaues Quadrat, weißes „in“
           logo: '<rect width="24" height="24" rx="2" fill="#0a66c2"/><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/>' },
         { farbe: "#f8f9fa",
-          d: 70, ecke: true, link: "https://www.instagram.com/phil.tou/", name: "Instagram",
+          d: 58, ecke: true, link: "https://www.instagram.com/phil.tou/", name: "Instagram",
           // offizielles Instagram-Zeichen aus dem Meta Brand Resource Center (Gradient Glyph), verkleinert; der Ball
           // hell wie die Kacheln
           bild: "/about/instagram.png" },
-        { farbe: "rgba(231, 0, 54, .5)", d: 92, name: "Universität der Künste Berlin",
+        { farbe: "rgba(231, 0, 54, .5)", d: 108, name: "Universität der Künste Berlin",
           // Zeichen der UdK Berlin (Favicon von udk-berlin.de): rotes Quadrat, „UdK“ aus Punkten; ohne Link
           bild: "/about/udk.svg" },
-        { farbe: "#f8f9fa", d: 94, name: "Martin-Luther-Universität Halle-Wittenberg", breit: true,
+        { farbe: "#f8f9fa", d: 80, name: "Martin-Luther-Universität Halle-Wittenberg", breit: true,
           // Doppelsiegel der Uni Halle-Wittenberg (Wikimedia Commons, gemeinfrei), verkleinert; ohne Link
           bild: "/about/mlu-siegel.png" },
         { satz: true, d: 112 },
