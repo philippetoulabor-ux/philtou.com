@@ -4,6 +4,10 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
+      "source": "/home/",
+      "destination": "https://emissary-chi.vercel.app/home/"
+    },
+    {
       "source": "/home",
       "destination": "https://emissary-chi.vercel.app/home"
     },
