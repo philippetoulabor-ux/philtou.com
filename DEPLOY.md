@@ -1,19 +1,18 @@
 # philtou.com
 
-Getrennte Teile unter einem Gateway:
+philtou.com ist der Hub: Landing, About, CV und das Routing. Die Bereiche sind eigene Projekte unter einem Gateway:
 
 | Teil | Repo-Pfad | URL |
 |------|-----------|-----|
 | Landing | [index.html](index.html) | `/` |
 | Home (Raum mit Konfiguratoren) | eigenes Repo [emissary](https://github.com/philippetoulabor-ux/emissary), eigenes Vercel-Projekt | `/home` (Rewrite) |
-| Archive | [apps/archive/](apps/archive/) Submodule | `/archive` |
+| Archive | eigenes Repo [archive](https://github.com/philippetoulabor-ux/archive), eigenes Vercel-Projekt | `/archive` (Rewrite) |
 | AR Archive | [apps/ar-archive/](apps/ar-archive/) Submodule | `/ar-archive` |
 
 ## Assets über Git (Submodule-Workflow)
 
-Medien liegen **in den Submodule-Repos**, nicht auf dem Desktop:
+Nur noch AR Archive ist ein Submodule. Medien liegen im Submodule-Repo, nicht auf dem Desktop:
 
-- **Archive:** `apps/archive/public/web/` → Repo [archive](https://github.com/philippetoulabor-ux/archive) (Build verlinkt `database-archive/` dorthin)
 - **AR Archive:** `apps/ar-archive/public/models/` → Repo [ar-archive](https://github.com/philippetoulabor-ux/ar-archive)
 
 ### Erstes Setup / neuer Clone
@@ -31,23 +30,27 @@ Falls Submodule leer:
 git submodule update --init --recursive
 ```
 
-`npm run predev` prüft `public/web/buttons` und `home-transformed.glb`. Nur wenn etwas fehlt, wird ein Desktop-Fallback (`rsync`) versucht.
+`npm run predev` prüft die AR-Archive-Assets (`npm run verify` im Submodule).
 
 ### Assets aktualisieren
 
 Änderungen **im Submodule** committen und pushen, dann im Root den Submodule-Pointer aktualisieren:
 
 ```bash
-cd apps/archive
-# … Änderungen an public/web …
-git add public/web && git commit -m "Update web assets" && git push
+cd apps/ar-archive
+# … Änderungen …
+git add . && git commit -m "Update assets" && git push
 
 cd ../..
-git add apps/archive
-git commit -m "Update archive submodule"
+git add apps/ar-archive
+git commit -m "Update ar-archive submodule"
 ```
 
-Gleiches Muster für `apps/ar-archive`.
+## Archive als eigene Zone
+
+`/archive` ist kein Teil dieses Builds. Das Archiv ist eine eigene Next.js-App (Repo `archive`, `basePath: "/archive"`, lokal in `~/archive`) und läuft als eigenes Vercel-Projekt. `vercel.json` leitet `/archive` und `/archive/*` per Rewrite dorthin weiter; im Browser bleibt die Adresse `philtou.com/archive`. Bilder liegen im Archiv-Repo unter `public/web/`. Änderungen am Archiv: im Repo `archive` committen und pushen, philtou.com muss dafür nicht neu deployt werden.
+
+Lokal reicht das Gateway `/archive` an `ARCHIVE_URL` weiter (Standard `http://127.0.0.1:3001`). Dafür im Archiv-Repo `npm run dev -- -p 3001` starten.
 
 ## Home (Raum) als eigene Zone
 
@@ -66,9 +69,10 @@ npm run dev
 | Port | Dienst |
 |------|--------|
 | 3000 | Gateway |
-| 3001 | Archive (Next.js, intern) |
+| 3001 | Archive (Repo archive, `npm run dev -- -p 3001`) |
+| 3002 | Home (Repo emissary, `npm run dev -- -p 3002`) |
 
-`/ar-archive` kommt statisch aus `dist/ar-archive/` (wird bei `dev` gebaut), `/home` aus dem emissary-Dev-Server (siehe oben).
+`/ar-archive` kommt statisch aus `dist/ar-archive/` (wird bei `dev` gebaut), `/home` und `/archive` aus ihren eigenen Dev-Servern (siehe oben).
 
 AR Archive mit Hot-Reload (HTTPS): `npm run dev:ar-archive`
 
@@ -97,8 +101,8 @@ Diese URL in Safari auf dem iPhone öffnen — Landing, Home, Archive und AR Arc
 ## Build & Preview
 
 ```bash
-npm run build      # dist/ + archive standalone
-npm run preview    # Gateway + Production-Server
+npm run build      # dist/ (Landing, About, CV, AR Archive)
+npm run preview    # Gateway mit dist/
 ```
 
 ## Push-Hinweis (GitHub GH007)

@@ -1,6 +1,3 @@
 [submodule "apps/ar-archive"]
 	path = apps/ar-archive
 	url = https://github.com/philippetoulabor-ux/ar-archive.git
-[submodule "apps/archive"]
-	path = apps/archive
-	url = https://github.com/philippetoulabor-ux/archive.git

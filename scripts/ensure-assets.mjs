@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Prüft Submodule-Assets (alles über Git in apps/archive + apps/ar-archive).
- * Fallback: rsync von Desktop nur wenn public/web/buttons fehlt.
+ * Prüft die Assets des AR-Archive-Submodules.
+ * Das Archiv (/archive) ist ein eigenes Projekt und wird hier nicht geprüft.
  */
 import { execSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -14,56 +14,6 @@ let warnings = 0;
 function warn(msg) {
   console.warn(`⚠ ${msg}`);
   warnings++;
-}
-
-const archiveDir = join(root, "apps/archive");
-const databaseArchive = join(archiveDir, "database-archive");
-const webDest = join(archiveDir, "public/web");
-const buttonsDir = join(webDest, "buttons");
-
-function archiveAssetsOk() {
-  if (existsSync(databaseArchive) && readdirSync(databaseArchive).length > 0) {
-    return true;
-  }
-  return existsSync(buttonsDir) && readdirSync(buttonsDir).length > 0;
-}
-
-function runArchiveAssetScript() {
-  const pkgPath = join(archiveDir, "package.json");
-  if (!existsSync(pkgPath)) return;
-  const scripts = JSON.parse(readFileSync(pkgPath, "utf8")).scripts ?? {};
-  if (scripts["generate-thumbnails"]) {
-    execSync("npm run generate-thumbnails", {
-      cwd: archiveDir,
-      stdio: "inherit",
-    });
-  } else if (scripts["manifest:web"]) {
-    execSync("npm run manifest:web", { cwd: archiveDir, stdio: "inherit" });
-  }
-}
-
-if (!archiveAssetsOk()) {
-  const fallback = join(
-    process.env.HOME ?? "",
-    "Desktop",
-    "middleman.digital",
-    "public",
-    "web"
-  );
-  if (existsSync(fallback)) {
-    console.log("Submodule unvollständig — rsync von Desktop…");
-    execSync(
-      `rsync -a "${fallback}/" "${webDest}/"`,
-      { stdio: "inherit" }
-    );
-    runArchiveAssetScript();
-  } else {
-    warn(
-      "Archive-Assets fehlen (public/web/buttons).\n  git submodule update --init --recursive\n  oder Desktop-Klon nach apps/archive/public/web/ rsyncen."
-    );
-  }
-} else {
-  console.log("Archive assets OK (Submodule).");
 }
 
 const arArchiveDir = join(root, "apps/ar-archive");

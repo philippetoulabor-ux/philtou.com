@@ -12,6 +12,14 @@
       "destination": "https://emissary-chi.vercel.app/home/:path*"
     },
     {
+      "source": "/archive",
+      "destination": "https://archive-nine-pi.vercel.app/archive"
+    },
+    {
+      "source": "/archive/:path*",
+      "destination": "https://archive-nine-pi.vercel.app/archive/:path*"
+    },
+    {
       "source": "/about",
       "destination": "/about/index.html"
     },

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Gateway :3000 — index.html, dist/ar-archive, dist/archive; /home geht an die Raum-Zone (Repo emissary, HOME_URL).
- * Default: proxy /archive to Next.js on :3001 (hot-reload).
- * Set ARCHIVE_DEV=0 to serve /archive from dist/ instead.
+ * Gateway :3000 — index.html, about, cv, dist/ar-archive.
+ * /home geht an die Raum-Zone (Repo emissary, HOME_URL),
+ * /archive an das Archiv (Repo archive, ARCHIVE_URL). Wie auf Vercel per Rewrite.
  */
 import {
   createReadStream,
@@ -17,8 +17,8 @@ import { formatLanUrls } from "./lan-address.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.GATEWAY_PORT) || 3000;
+// Archiv (eigene Next-App mit basePath /archive), lokal: dort `npm run dev -- -p 3001`
 const archiveUrl = process.env.ARCHIVE_URL || "http://127.0.0.1:3001";
-const archiveDev = process.env.ARCHIVE_DEV !== "0";
 // Raum mit Konfiguratoren (eigene Next-App mit basePath /home), lokal: dort `npm run dev -- -p 3002`
 const homeUrl = process.env.HOME_URL || "http://127.0.0.1:3002";
 
@@ -29,7 +29,6 @@ const distIndex = join(distDir, "index.html");
 const distCvDir = join(distDir, "cv");
 const aboutDir = join(root, "about");
 const distAboutDir = join(distDir, "about");
-const archiveDir = join(distDir, "archive");
 const arArchiveDir = join(root, "dist", "ar-archive");
 const previewsDir = join(root, "previews");
 
@@ -131,64 +130,6 @@ function serveArArchive(res, urlPath) {
     "/ar-archive",
     "build-ar-archive-dist.mjs"
   );
-}
-
-const ARCHIVE_ASSET_PREFIXES = [
-  ["/_next", "_next"],
-  ["/database-archive", "database-archive"],
-  ["/database-archive-thumbs", "database-archive-thumbs"],
-  ["/web", "web"],
-];
-
-function archiveStaticReady() {
-  return existsSync(join(archiveDir, "index.html"));
-}
-
-function serveDistAsset(res, urlPath, prefix, subdir) {
-  const rel = decodeUrlPath(urlPath.slice(prefix.length).replace(/^\//, ""));
-  const base = normalize(join(distDir, subdir));
-  const safe = normalize(join(base, rel));
-  if (!safe.startsWith(base)) {
-    send(res, 403, "Forbidden");
-    return;
-  }
-  serveFile(res, safe);
-}
-
-function serveArchive(res, urlPath) {
-  serveStaticApp(
-    res,
-    urlPath,
-    archiveDir,
-    "/archive",
-    "build-archive-dist.mjs"
-  );
-}
-
-function tryServeArchiveStatic(res, url) {
-  if (archiveDev || !archiveStaticReady()) {
-    return false;
-  }
-
-  if (url === "/archive" || url.startsWith("/archive/")) {
-    serveArchive(res, url);
-    return true;
-  }
-
-  for (const [prefix, subdir] of ARCHIVE_ASSET_PREFIXES) {
-    if (url === prefix || url.startsWith(`${prefix}/`)) {
-      serveDistAsset(res, url, prefix, subdir);
-      return true;
-    }
-  }
-
-  const pdfWorker = join(distDir, "pdf.worker.min.mjs");
-  if (url === "/pdf.worker.min.mjs" && existsSync(pdfWorker)) {
-    serveFile(res, pdfWorker);
-    return true;
-  }
-
-  return false;
 }
 
 function servePreviews(res, urlPath) {
@@ -326,20 +267,7 @@ function route(req, res) {
     return;
   }
 
-  if (tryServeArchiveStatic(res, url)) {
-    return;
-  }
-
-  if (
-    url === "/archive" ||
-    url.startsWith("/archive/") ||
-    url.startsWith("/web/") ||
-    url.startsWith("/webdata3d/") ||
-    url.startsWith("/database-archive/") ||
-    url.startsWith("/database-archive-thumbs/") ||
-    url === "/pdf.worker.min.mjs" ||
-    url.startsWith("/_next/")
-  ) {
+  if (url === "/archive" || url.startsWith("/archive/")) {
     proxy(req, res, archiveUrl, { label: "Archive" });
     return;
   }
@@ -349,13 +277,16 @@ function route(req, res) {
 
 const server = http.createServer(route);
 
-// WebSocket-Verbindungen (Hot-Reload der Raum-Zone) unter /home durchreichen
+// WebSocket-Verbindungen (Hot-Reload) unter /home und /archive durchreichen
 server.on("upgrade", (req, socket, head) => {
-  if (!(req.url === "/home" || req.url?.startsWith("/home/"))) {
+  const isUnder = (prefix) =>
+    req.url === prefix || req.url?.startsWith(`${prefix}/`);
+  const base = isUnder("/home") ? homeUrl : isUnder("/archive") ? archiveUrl : null;
+  if (!base) {
     socket.destroy();
     return;
   }
-  const target = new URL(homeUrl);
+  const target = new URL(base);
   const upstream = net.connect(Number(target.port) || 80, target.hostname, () => {
     const headers = Object.entries({ ...req.headers, host: target.host })
       .map(([k, v]) => `${k}: ${v}`)
