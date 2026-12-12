@@ -185,9 +185,12 @@
       background: transparent;
     }
 
+    /* About-Kachel: Foto als rundes Kontaktbild */
     .thumbimage--emoji .thumb-kontakt {
-      width: 4.5rem;
-      height: 4.5rem;
+      width: 9rem;
+      height: 9rem;
+      border-radius: 50%;
+      object-fit: cover;
     }
 
     .thumbimage--emoji .thumb-emoji {
@@ -254,20 +257,7 @@
         <figure class="thumb">
           <div class="thumbinner">
             <span class="thumbimage thumbimage--emoji" aria-hidden="true">
-              <svg class="thumb-kontakt" viewBox="0 0 100 100">
-                <defs>
-                  <linearGradient id="kontakt-bg" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stop-color="#a7acb7" />
-                    <stop offset="1" stop-color="#858a96" />
-                  </linearGradient>
-                  <clipPath id="kontakt-kreis"><circle cx="50" cy="50" r="50" /></clipPath>
-                </defs>
-                <circle cx="50" cy="50" r="50" fill="url(#kontakt-bg)" />
-                <g clip-path="url(#kontakt-kreis)" fill="#fff">
-                  <circle cx="50" cy="39" r="18" />
-                  <ellipse cx="50" cy="96" rx="34" ry="28" />
-                </g>
-              </svg>
+              <img class="thumb-kontakt" src="/previews/about.jpg" alt="" />
             </span>
             <figcaption class="thumbcaption">About</figcaption>
           </div>
