@@ -70,10 +70,10 @@
       }
     }
 
-    /* Titel mittig über den Kacheln: „phil“ kräftig, „tou“ halb, „.com“ zu einem Viertel sichtbar; beim Überfahren der volle Name */
+    /* Titel mittig über den Kacheln: standardmäßig der volle Name; beim Überfahren die Adresse („phil“ kräftig, „tou“ halb, „.com“ zu einem Viertel sichtbar) */
     h1 {
       margin: 0;
-      font-size: 2rem;
+      font-size: 1.75rem;
       font-weight: 400;
     }
     /* Kacheln untereinander: etwas Luft zwischen Titel und erster Kachel */
@@ -178,6 +178,11 @@
       background: transparent;
     }
 
+    .thumbimage--emoji .thumb-kontakt {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+
     .thumbimage--emoji .thumb-emoji {
       font-size: 4.5rem;
       line-height: 1;
@@ -213,7 +218,7 @@
     <div class="brand">
       <div class="brand-spacer brand-spacer--top" aria-hidden="true"></div>
       <div class="brand-title">
-        <h1><a class="name-ecke" href="/about"><span class="name-ecke-wort"><span>phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com</span></span><span aria-hidden="true">Philippe Toulabor</span></span></a></h1>
+        <h1><a class="name-ecke" href="/about"><span class="name-ecke-wort"><span>phil</span><span aria-hidden="true">phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com</span></span></span></a></h1>
       </div>
       <div class="brand-spacer brand-spacer--bottom" aria-hidden="true"></div>
     </div>
@@ -238,13 +243,26 @@
           </div>
         </figure>
       </a>
-      <a href="/ar-archive" class="project-thumb">
+      <a href="/about" class="project-thumb">
         <figure class="thumb">
           <div class="thumbinner">
-            <span class="thumbimage thumbimage--icon">
-              <img src="/previews/ar-archive.webp" alt="" />
+            <span class="thumbimage thumbimage--emoji" aria-hidden="true">
+              <svg class="thumb-kontakt" viewBox="0 0 100 100">
+                <defs>
+                  <linearGradient id="kontakt-bg" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#a7acb7" />
+                    <stop offset="1" stop-color="#858a96" />
+                  </linearGradient>
+                  <clipPath id="kontakt-kreis"><circle cx="50" cy="50" r="50" /></clipPath>
+                </defs>
+                <circle cx="50" cy="50" r="50" fill="url(#kontakt-bg)" />
+                <g clip-path="url(#kontakt-kreis)" fill="#fff">
+                  <circle cx="50" cy="39" r="18" />
+                  <ellipse cx="50" cy="96" rx="34" ry="28" />
+                </g>
+              </svg>
             </span>
-            <figcaption class="thumbcaption">AR Archive</figcaption>
+            <figcaption class="thumbcaption">About</figcaption>
           </div>
         </figure>
       </a>
