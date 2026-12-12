@@ -77,16 +77,6 @@
     @keyframes wort-raus { from { transform: none; opacity: 1; } to { transform: translateY(-100%); opacity: 0; } }
     @media (prefers-reduced-motion: reduce) { .wort-rein, .wort-raus { animation: none; } .wort-raus { display: none; } }
 
-    /* rechts unten in der Ecke, wie die Links auf der Startseite des Hubs */
-    .ecke-links {
-      position: fixed;
-      right: max(1rem, env(safe-area-inset-right));
-      bottom: max(1rem, env(safe-area-inset-bottom));
-      display: flex;
-      gap: 1rem;
-      font-family: system-ui, sans-serif;
-      font-size: 1rem;
-    }
     /* Farbige Kreise: lassen sich ziehen und werfen, stoßen sich gegenseitig ab wie gleichnamige Magnetpole */
     .kreise { position: fixed; inset: 0; z-index: 5; pointer-events: none; }
     .kreis {
@@ -108,8 +98,26 @@
     .kreis-satz .satz { flex: none; white-space: nowrap; pointer-events: none; user-select: none; filter: blur(5px); transition: filter .45s cubic-bezier(.65,0,.35,1); }
     .kreis-satz[aria-expanded="true"] .satz { filter: none; }
 
-    .ecke-links a { color: #0645AD; text-decoration: none; }
-    .ecke-links a:hover .wikilink-label { text-decoration: underline; }
+    /* Kontakt-Kreis: weiß, darin „[[contact]]“ wie ein Wiki-Link; ein Klick zieht ihn zur Pille mit LinkedIn,
+       Instagram und der Mailadresse */
+    .kreis-kontakt { background: #fff; border: 1px solid #a2a9b1; border-radius: 999px; overflow: hidden; color: #0645AD; font-size: 1rem; }
+    .kreis-kontakt:focus-visible, .kontakt-auf a:focus-visible { outline: 2px solid #0645AD; outline-offset: 3px; }
+    .kontakt-zu, .kontakt-auf {
+      position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+      white-space: nowrap; transition: opacity .3s; user-select: none;
+    }
+    /* aufgezogen: oben in eigener Zeile die Mailadresse, darunter die beiden Logos */
+    .kontakt-auf { display: flex; flex-direction: column; align-items: center; gap: 8px; opacity: 0; pointer-events: none; }
+    .kontakt-logos { display: flex; align-items: center; gap: 14px; }
+    .kreis-kontakt[aria-expanded="true"] .kontakt-zu { opacity: 0; }
+    .kreis-kontakt[aria-expanded="true"] .kontakt-auf { opacity: 1; pointer-events: auto; }
+    .kontakt-auf a { cursor: pointer; }
+    .kontakt-auf a { display: flex; align-items: center; color: #0645AD; text-decoration: none; }
+    .kontakt-auf a:hover .wikilink-label { text-decoration: underline; }
+    .kontakt-auf svg, .kontakt-auf img { width: 26px; height: 26px; }
+    .kontakt-zu .wikilink-label { pointer-events: none; }
+    .kreis-kontakt:hover .kontakt-zu .wikilink-label { text-decoration: underline; }
+
   </style>
 </head>
 <body>
@@ -120,11 +128,22 @@
     <div class="kreis kreis-satz" role="button" tabindex="0" aria-label="About" aria-expanded="false">
       <p class="satz"><span class="satz-zeile"></span></p>
     </div>
+    <div class="kreis kreis-kontakt" role="button" tabindex="0" aria-label="Contact" aria-expanded="false">
+      <span class="kontakt-zu" aria-hidden="true">[[<span class="wikilink-label">contact</span>]]</span>
+      <span class="kontakt-auf">
+        <a href="mailto:philippetoulabor@gmail.com" target="_blank" rel="noopener" tabindex="-1"><span class="wikilink-label">philippetoulabor@gmail.com</span></a>
+        <span class="kontakt-logos">
+        <a href="https://www.linkedin.com/in/philippe-toulabor/" target="_blank" rel="noopener" aria-label="LinkedIn" tabindex="-1">
+          <!-- LinkedIn-Zeichen (Formen nach Simple Icons, CC0): blaues Quadrat, weißes „in“ -->
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect width="24" height="24" rx="2" fill="#0a66c2"/><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/></svg>
+        </a>
+        <a href="https://www.instagram.com/phil.tou/" target="_blank" rel="noopener" aria-label="Instagram" tabindex="-1">
+          <img src="/about/instagram.png" alt="" draggable="false">
+        </a>
+        </span>
+      </span>
+    </div>
   </div>
-  <nav class="ecke-links">
-    <a href="/cv/locked/">[[<span class="wikilink-label">CV</span>]]</a>
-    <a href="mailto:philippetoulabor@gmail.com">[[<span class="wikilink-label">contact</span>]]</a>
-  </nav>
 
   <script>
     (() => {
@@ -214,25 +233,21 @@
   <script>
     (() => {
       /**
-       * Die Kreise: LinkedIn, Instagram, UdK, Uni Halle-Wittenberg und einer (hell wie die Kacheln), der den Satz trägt. Durchmesser in px.
-       * Ein Klick auf den Satz-Kreis zieht ihn waagrecht zur Pille auseinander, bis der ganze Satz lesbar ist.
+       * Die Kreise: UdK, Uni Halle-Wittenberg, einer (hell wie die Kacheln), der den Satz trägt, und ein weißer für den
+       * Kontakt. Durchmesser in px. Ein Klick auf den Satz- oder Kontakt-Kreis zieht ihn waagrecht zur Pille auseinander,
+       * bis der ganze Inhalt lesbar ist.
        */
       const KREISE = [
-        { farbe: "rgba(10, 102, 194, .5)", d: 68, ecke: true, link: "https://www.linkedin.com/in/philippe-toulabor/", name: "LinkedIn",
-          // LinkedIn-Zeichen (Formen nach Simple Icons, CC0): blaues Quadrat, weißes „in“
-          logo: '<rect width="24" height="24" rx="2" fill="#0a66c2"/><path fill="#fff" d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452z"/>' },
-        { farbe: "#f8f9fa",
-          d: 58, ecke: true, link: "https://www.instagram.com/phil.tou/", name: "Instagram",
-          // offizielles Instagram-Zeichen aus dem Meta Brand Resource Center (Gradient Glyph), verkleinert; der Ball
-          // hell wie die Kacheln
-          bild: "/about/instagram.png" },
         { farbe: "rgba(231, 0, 54, .5)", d: 108, name: "Universität der Künste Berlin",
           // Zeichen der UdK Berlin (Favicon von udk-berlin.de): rotes Quadrat, „UdK“ aus Punkten; ohne Link
           bild: "/about/udk.svg" },
         { farbe: "#f8f9fa", d: 80, name: "Martin-Luther-Universität Halle-Wittenberg", breit: true,
           // Doppelsiegel der Uni Halle-Wittenberg (Wikimedia Commons, gemeinfrei), verkleinert; ohne Link
           bild: "/about/mlu-siegel.png" },
-        { satz: true, d: 112 },
+        // Satz: zu klein (d), aufgezogen so hoch wie bisher (dAuf)
+        { satz: true, d: 80, dAuf: 112 },
+        // Kontakt: zieht zur unteren rechten Ecke
+        { kontakt: true, d: 96, ecke: true },
       ];
       /**
        * Stärke der Abstoßung (wirkt mit 1/Abstand², nur in der Nähe), sanfter Zug zur Fenstermitte (hält die Kreise vom
@@ -242,33 +257,19 @@
       /** Wabern: jeder Kreis treibt in einer eigenen, langsam drehenden Strömung (Beschleunigung in px/s²), so dass
        *  nie alles stillsteht; bei „weniger Bewegung“ aus */
       const WABERN = matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 45;
-      /** Social-Media-Kreise ziehen statt zur Mitte zu einem Punkt nahe der unteren linken Ecke (Anteil von
+      /** Der Kontakt-Kreis zieht statt zur Mitte zu einem Punkt nahe der unteren rechten Ecke (Anteil von
        *  Breite/Höhe des Fensters) */
-      const ECKE = { x: 0.16, y: 0.8 };
+      const ECKE = { x: 0.84, y: 0.8 };
       /** Pille auf- bzw. zuziehen: Dauer in s; Rand links und rechts neben dem Satz in px */
-      const DEHNEN = 0.45, RAND = 36;
+      const DEHNEN = 0.45, RAND = 36, RAND_KONTAKT = 22;
 
       const ebene = document.querySelector(".kreise");
       let B = innerWidth, H = innerHeight;
       const kreise = KREISE.map((k, i) => {
         let el;
         if (k.satz) el = ebene.querySelector(".kreis-satz");
-        else if (k.link) {
-          el = document.createElement("a");
-          el.className = "kreis kreis-link";
-          el.href = k.link;
-          el.target = "_blank";
-          el.rel = "noopener";
-          el.setAttribute("aria-label", k.name);
-          el.innerHTML = k.bild
-            ? `<img src="${k.bild}" alt="" draggable="false">`
-            : `<svg viewBox="0 0 24 24" aria-hidden="true">${k.logo}</svg>`;
-          // nur Tastatur-Klicks (detail 0) öffnen direkt; mit dem Zeiger entscheidet das Loslassen, ob es ein Klick war
-          el.addEventListener("click", (e) => { if (e.detail !== 0) e.preventDefault(); });
-          el.style.background = k.farbe;
-          if (k.rand) el.style.border = k.rand;
-          ebene.append(el);
-        } else {
+        else if (k.kontakt) el = ebene.querySelector(".kreis-kontakt");
+        else {
           el = document.createElement("div");
           el.className = "kreis";
           if (k.bild) {
@@ -285,7 +286,10 @@
         const w = (i / KREISE.length) * Math.PI * 2 + 0.6;
         const r = Math.min(B, H) * 0.25;
         return {
-          el, satz: !!k.satz, link: k.link, ecke: !!k.ecke, r: k.d / 2, x: B / 2 + Math.cos(w) * r * 1.3, y: H / 2 + Math.sin(w) * r, vx: 0, vy: 0,
+          el, ecke: !!k.ecke,
+          /** Pillen: das Element, dessen Breite die Pille aufgezogen braucht, und der Rand daneben */
+          inhalt: k.satz ? el.querySelector(".satz") : k.kontakt ? el.querySelector(".kontakt-auf") : null,
+          rand: k.kontakt ? RAND_KONTAKT : RAND, r: k.d / 2, rZu: k.d / 2, rAuf: (k.dAuf ?? k.d) / 2, rVon: k.d / 2, rZiel: k.d / 2, x: B / 2 + Math.cos(w) * r * 1.3, y: H / 2 + Math.sin(w) * r, vx: 0, vy: 0,
           gezogen: null,
           /** halbe Länge des geraden Stücks der Pille (0 = Kreis), Ziel und Startwert der laufenden Dehnung */
           L: 0, Lziel: 0, Lvon: 0, t: 1,
@@ -294,17 +298,16 @@
         };
       });
 
-      /** halbe Länge, die die Pille für den ganzen Satz braucht */
-      const satzKreis = kreise.find((k) => k.satz);
-      const pillenL = () => {
-        const breite = satzKreis.el.querySelector(".satz").offsetWidth + 2 * RAND;
-        return Math.max(0, breite / 2 - satzKreis.r);
-      };
-      const umschalten = () => {
-        const k = satzKreis;
+      /** halbe Länge, die die Pille für ihren ganzen Inhalt braucht */
+      const pillenL = (k) => Math.max(0, (k.inhalt.offsetWidth + 2 * k.rand) / 2 - k.rAuf);
+      const umschalten = (k) => {
         const auf = k.Lziel === 0;
-        k.Lvon = k.L; k.Lziel = auf ? pillenL() : 0; k.t = 0;
+        k.Lvon = k.L; k.Lziel = auf ? pillenL(k) : 0; k.t = 0;
+        // Radius wächst beim Aufziehen mit (Satz-Kreis zu kleiner als die Pille)
+        k.rVon = k.r; k.rZiel = auf ? k.rAuf : k.rZu;
         k.el.setAttribute("aria-expanded", String(auf));
+        // Links in der Pille nur aufgezogen per Tab erreichbar
+        k.inhalt.querySelectorAll("a").forEach((a) => (a.tabIndex = auf ? 0 : -1));
       };
 
       const zeichnen = () => kreise.forEach((k) => {
@@ -342,14 +345,25 @@
           if (klick || performance.now() - g.t > 80) k.vx = k.vy = 0;
           k.gezogen = null;
           delete k.el.dataset.gezogen;
-          if (klick && k.satz) umschalten();
-          if (klick && k.link) window.open(k.link, "_blank", "noopener");
+          if (klick && k.inhalt) {
+            // in der offenen Pille öffnet ein Klick auf einen Link diesen, ein Klick daneben macht sie wieder rund
+            const a = k.el.getAttribute("aria-expanded") === "true"
+              ? document.elementsFromPoint(e.clientX, e.clientY).map((n) => n.closest?.("a")).find((n) => n && k.el.contains(n))
+              : null;
+            if (a && a.target === "_blank") window.open(a.href, "_blank", "noopener");
+            else if (a) location.href = a.href;
+            else umschalten(k);
+          }
         };
         k.el.addEventListener("pointerup", los);
         k.el.addEventListener("pointercancel", los);
       });
-      satzKreis.el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); umschalten(); }
+      kreise.filter((k) => k.inhalt).forEach((k) => {
+        k.el.addEventListener("keydown", (e) => {
+          if (e.target === k.el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); umschalten(k); }
+        });
+        // Links in der Pille: nur Tastatur-Klicks (detail 0) öffnen direkt; mit dem Zeiger entscheidet das Loslassen
+        k.el.addEventListener("click", (e) => { if (e.detail !== 0) e.preventDefault(); });
       });
 
       addEventListener("resize", () => { B = innerWidth; H = innerHeight; });
@@ -366,6 +380,7 @@
           if (k.t >= 1) continue;
           k.t = Math.min(1, k.t + dt / DEHNEN);
           k.L = k.Lvon + (k.Lziel - k.Lvon) * glatt(k.t);
+          k.r = k.rVon + (k.rZiel - k.rVon) * glatt(k.t);
         }
         // Abstoßung zwischen allen Paaren; Pillen zählen mit ihrer Form (waagrechte Strecke mit Radius)
         for (let i = 0; i < kreise.length; i++) {
