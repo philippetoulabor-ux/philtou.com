@@ -97,8 +97,13 @@
     .name-ecke-pfad { opacity: .5; }
     .name-ecke-tld { opacity: .25; }
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
-    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
-    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    /* Wechsel per Tastatur immer, per Zeiger nur mit echter Maus: auf Touch-Geräten keine Hover-Zustände */
+    .name-ecke:focus-visible .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
+    .name-ecke:focus-visible .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    @media (hover: hover) {
+      .name-ecke:hover .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
+      .name-ecke:hover .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    }
 
     nav {
       display: flex;
@@ -118,8 +123,10 @@
       width: min(100%, 440px);
     }
 
-    .project-thumb:hover .thumbinner {
-      border-color: #72777d;
+    @media (hover: hover) {
+      .project-thumb:hover .thumbinner {
+        border-color: #72777d;
+      }
     }
 
     .thumb {

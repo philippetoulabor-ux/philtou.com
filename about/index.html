@@ -55,8 +55,13 @@
     .name-ecke-pfad { opacity: .5; }
     .name-ecke-tld { opacity: .25; }
     .name-ecke-wort > span + span { opacity: 0; transform: translateY(6px); }
-    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
-    .name-ecke:is(:hover, :focus-visible) .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    /* Wechsel per Tastatur immer, per Zeiger nur mit echter Maus: auf Touch-Geräten keine Hover-Zustände */
+    .name-ecke:focus-visible .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
+    .name-ecke:focus-visible .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    @media (hover: hover) {
+      .name-ecke:hover .name-ecke-wort > span:first-child { opacity: 0; transform: translateY(-6px); }
+      .name-ecke:hover .name-ecke-wort > span + span { opacity: 1; transform: none; }
+    }
 
     /* Satz wie früher im About-Kopf von /home: Tätigkeit + Gegenstand wechseln abwechselnd */
     .satz {
@@ -113,10 +118,10 @@
     .kreis-kontakt[aria-expanded="true"] .kontakt-auf { opacity: 1; pointer-events: auto; }
     .kontakt-auf a { cursor: pointer; }
     .kontakt-auf a { display: flex; align-items: center; color: #0645AD; text-decoration: none; }
-    .kontakt-auf a:hover .wikilink-label { text-decoration: underline; }
+    @media (hover: hover) { .kontakt-auf a:hover .wikilink-label { text-decoration: underline; } }
     .kontakt-auf svg, .kontakt-auf img { width: 26px; height: 26px; }
     .kontakt-zu .wikilink-label { pointer-events: none; }
-    .kreis-kontakt:hover .kontakt-zu .wikilink-label { text-decoration: underline; }
+    @media (hover: hover) { .kreis-kontakt:hover .kontakt-zu .wikilink-label { text-decoration: underline; } }
 
   </style>
 </head>
