@@ -123,9 +123,32 @@
     .kontakt-zu .wikilink-label { pointer-events: none; }
     @media (hover: hover) { .kreis-kontakt:hover .kontakt-zu .wikilink-label { text-decoration: underline; } }
 
+    /* Zurück-Kachel wie im Archiv: grauer Rand, hellgrauer Grund, Schrift grau, beim Überfahren schwarz */
+    .back-kachel {
+      position: fixed;
+      top: max(16px, env(safe-area-inset-top));
+      left: max(16px, env(safe-area-inset-left));
+      z-index: 10;
+      display: block;
+      padding: 9px 11px;
+      border: 1px solid #a2a9b1;
+      background: #f8f9fa;
+      color: #72777d;
+      font-family: system-ui, sans-serif;
+      font-size: 94%;
+      line-height: 1.4;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color .15s ease;
+    }
+    @media (hover: hover) {
+      .back-kachel:hover { color: #202122; border-color: #72777d; }
+    }
+    .back-kachel:focus-visible { outline: 2px solid #0645AD; outline-offset: 3px; }
   </style>
 </head>
 <body>
+  <a class="back-kachel" href="/">← Back</a>
   <div class="brand-title">
     <h1><a class="name-ecke" href="/"><span class="name-ecke-wort"><span>Philippe Toulabor</span><span aria-hidden="true">phil<span class="name-ecke-pfad">tou</span><span class="name-ecke-tld">.com/about</span></span></span></a></h1>
   </div>
