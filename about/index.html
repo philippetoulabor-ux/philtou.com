@@ -144,6 +144,8 @@
     @media (hover: hover) {
       .back-kachel:hover { color: #202122; border-color: #72777d; }
     }
+    /* Auf dem Handy kein Zurück */
+    @media (max-width: 700px) { .back-kachel { display: none; } }
     .back-kachel:focus-visible { outline: 2px solid #0645AD; outline-offset: 3px; }
   </style>
 </head>
