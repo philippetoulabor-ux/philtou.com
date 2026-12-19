@@ -3,7 +3,7 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 /**
- * Landing in dist/: index.html, Favicons, About, CV (ohne private/) und Vorschaubilder. /home ist kein Teil dieses Builds
+ * Landing in dist/: index.html, Favicons, About, CV (ohne private/) und Vorschaubilder. /workshop ist kein Teil dieses Builds
  * mehr: Es kommt als eigene Zone (Raum mit Konfiguratoren, Repo emissary) per Rewrite, siehe vercel.json.
  */
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");

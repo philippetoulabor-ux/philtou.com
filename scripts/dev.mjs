@@ -35,7 +35,7 @@ if (lan.length > 0) {
 }
 console.log("");
 console.log("  /            → index.html");
-console.log(`  /home        → ${process.env.HOME_URL || "http://127.0.0.1:3002"} (Repo emissary: dort npm run dev -- -p 3002)`);
+console.log(`  /workshop    → ${process.env.WORKSHOP_URL || process.env.HOME_URL || "http://127.0.0.1:3002"} (Repo emissary: dort npm run dev -- -p 3002)`);
 console.log(`  /archive     → ${process.env.ARCHIVE_URL || "http://127.0.0.1:3001"} (Repo archive: dort npm run dev -- -p 3001)`);
 console.log("  /ar-archive  → dist/ar-archive (static)");
 console.log("");

@@ -4,16 +4,16 @@
   "outputDirectory": "dist",
   "rewrites": [
     {
-      "source": "/home/",
-      "destination": "https://emissary-chi.vercel.app/home/"
+      "source": "/workshop/",
+      "destination": "https://emissary-chi.vercel.app/workshop/"
     },
     {
-      "source": "/home",
-      "destination": "https://emissary-chi.vercel.app/home"
+      "source": "/workshop",
+      "destination": "https://emissary-chi.vercel.app/workshop"
     },
     {
-      "source": "/home/:path*",
-      "destination": "https://emissary-chi.vercel.app/home/:path*"
+      "source": "/workshop/:path*",
+      "destination": "https://emissary-chi.vercel.app/workshop/:path*"
     },
     {
       "source": "/archive/",
@@ -55,6 +55,21 @@
     {
       "source": "/cv",
       "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/home",
+      "destination": "/workshop",
+      "permanent": true
+    },
+    {
+      "source": "/home/",
+      "destination": "/workshop/",
+      "permanent": true
+    },
+    {
+      "source": "/home/:path*",
+      "destination": "/workshop/:path*",
       "permanent": true
     }
   ]

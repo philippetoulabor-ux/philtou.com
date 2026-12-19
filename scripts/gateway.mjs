@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Gateway :3000 — index.html, about, cv, dist/ar-archive.
- * /home geht an die Raum-Zone (Repo emissary, HOME_URL),
+ * /workshop geht an die Raum-Zone (Repo emissary, WORKSHOP_URL), alte /home-Links leiten dorthin um,
  * /archive an das Archiv (Repo archive, ARCHIVE_URL). Wie auf Vercel per Rewrite.
  */
 import {
@@ -19,8 +19,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.GATEWAY_PORT) || 3000;
 // Archiv (eigene Next-App mit basePath /archive), lokal: dort `npm run dev -- -p 3001`
 const archiveUrl = process.env.ARCHIVE_URL || "http://127.0.0.1:3001";
-// Raum mit Konfiguratoren (eigene Next-App mit basePath /home), lokal: dort `npm run dev -- -p 3002`
-const homeUrl = process.env.HOME_URL || "http://127.0.0.1:3002";
+// Raum mit Konfiguratoren (eigene Next-App mit basePath /workshop), lokal: dort `npm run dev -- -p 3002`
+const workshopUrl = process.env.WORKSHOP_URL || process.env.HOME_URL || "http://127.0.0.1:3002";
 
 const indexFile = join(root, "index.html");
 const cvDir = join(root, "cv");
@@ -251,8 +251,15 @@ function route(req, res) {
     return;
   }
 
+  // früher /home: alte Links dauerhaft auf /workshop umleiten (wie auf Vercel)
   if (url === "/home" || url.startsWith("/home/")) {
-    proxy(req, res, homeUrl, { label: "Home (Raum)" });
+    res.writeHead(301, { Location: `/workshop${(req.url || "").slice("/home".length)}` });
+    res.end();
+    return;
+  }
+
+  if (url === "/workshop" || url.startsWith("/workshop/")) {
+    proxy(req, res, workshopUrl, { label: "Workshop (Raum)" });
     return;
   }
 
@@ -277,11 +284,11 @@ function route(req, res) {
 
 const server = http.createServer(route);
 
-// WebSocket-Verbindungen (Hot-Reload) unter /home und /archive durchreichen
+// WebSocket-Verbindungen (Hot-Reload) unter /workshop und /archive durchreichen
 server.on("upgrade", (req, socket, head) => {
   const isUnder = (prefix) =>
     req.url === prefix || req.url?.startsWith(`${prefix}/`);
-  const base = isUnder("/home") ? homeUrl : isUnder("/archive") ? archiveUrl : null;
+  const base = isUnder("/workshop") ? workshopUrl : isUnder("/archive") ? archiveUrl : null;
   if (!base) {
     socket.destroy();
     return;

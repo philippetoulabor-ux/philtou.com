@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Gateway mit dem gebauten dist/. /home und /archive gehen an HOME_URL und
+ * Gateway mit dem gebauten dist/. /workshop und /archive gehen an WORKSHOP_URL und
  * ARCHIVE_URL (eigene Projekte, lokal jeweils dort starten).
  */
 import { spawn } from "node:child_process";

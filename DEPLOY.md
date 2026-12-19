@@ -5,7 +5,7 @@ philtou.com ist der Hub: Landing, About, CV und das Routing. Die Bereiche sind e
 | Teil | Repo-Pfad | URL |
 |------|-----------|-----|
 | Landing | [index.html](index.html) | `/` |
-| Home (Raum mit Konfiguratoren) | eigenes Repo [emissary](https://github.com/philippetoulabor-ux/emissary), eigenes Vercel-Projekt | `/home` (Rewrite) |
+| Workshop (Raum mit Konfiguratoren) | eigenes Repo [emissary](https://github.com/philippetoulabor-ux/emissary), eigenes Vercel-Projekt | `/workshop` (Rewrite; `/home` leitet um) |
 | Archive | eigenes Repo [archive](https://github.com/philippetoulabor-ux/archive), eigenes Vercel-Projekt | `/archive` (Rewrite) |
 | AR Archive | [apps/ar-archive/](apps/ar-archive/) Submodule | `/ar-archive` |
 
@@ -54,9 +54,9 @@ Lokal reicht das Gateway `/archive` an `ARCHIVE_URL` weiter (Standard `http://12
 
 ## Home (Raum) als eigene Zone
 
-`/home` ist kein Teil dieses Builds. Der Raum ist eine eigene Next.js-App (Repo `emissary`, `basePath: "/home"`) und läuft als eigenes Vercel-Projekt unter `https://emissary-chi.vercel.app/home`. `vercel.json` leitet `/home` und `/home/*` per Rewrite dorthin weiter; im Browser bleibt die Adresse `philtou.com/home`. Änderungen am Raum: im Repo `emissary` committen und pushen, philtou.com muss dafür nicht neu deployt werden.
+`/workshop` ist kein Teil dieses Builds. Der Raum ist eine eigene Next.js-App (Repo `emissary`, `basePath: "/workshop"`) und läuft als eigenes Vercel-Projekt unter `https://emissary-chi.vercel.app/workshop`. `vercel.json` leitet `/workshop` und `/workshop/*` per Rewrite dorthin weiter; im Browser bleibt die Adresse `philtou.com/workshop`. Alte Links auf `/home` leiten dauerhaft auf `/workshop` um. Änderungen am Raum: im Repo `emissary` committen und pushen, philtou.com muss dafür nicht neu deployt werden.
 
-Lokal reicht das Gateway `/home` an `HOME_URL` weiter (Standard `http://127.0.0.1:3002`). Dafür im emissary-Repo `npm run dev -- -p 3002` starten.
+Lokal reicht das Gateway `/workshop` an `WORKSHOP_URL` weiter (Standard `http://127.0.0.1:3002`). Dafür im emissary-Repo `npm run dev -- -p 3002` starten.
 
 ## Im Browser testen
 
@@ -72,7 +72,7 @@ npm run dev
 | 3001 | Archive (Repo archive, `npm run dev -- -p 3001`) |
 | 3002 | Home (Repo emissary, `npm run dev -- -p 3002`) |
 
-`/ar-archive` kommt statisch aus `dist/ar-archive/` (wird bei `dev` gebaut), `/home` und `/archive` aus ihren eigenen Dev-Servern (siehe oben).
+`/ar-archive` kommt statisch aus `dist/ar-archive/` (wird bei `dev` gebaut), `/workshop` und `/archive` aus ihren eigenen Dev-Servern (siehe oben).
 
 AR Archive mit Hot-Reload (HTTPS): `npm run dev:ar-archive`
 
